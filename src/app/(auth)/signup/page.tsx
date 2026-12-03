@@ -5,7 +5,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Sparkles } from "lucide-react";
-import { createClient } from "@/src/lib/supbase/client";
+import { createClient } from "@/lib/supbase/client";
 
 export default function SignupPage() {
     const router = useRouter();
