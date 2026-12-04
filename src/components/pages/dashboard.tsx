@@ -13,7 +13,8 @@ import {
   Clock3,
   Heart,
 } from "lucide-react";
-import { createClient } from "@/lib/supbase/server";
+import { createClient } from "@/lib/supabase/server";
+import TodayHabits from "@/src/app/user/dashboard/TodayHabits";
 
 function getDateKey(date: Date) {
   return new Intl.DateTimeFormat("en-CA", {
@@ -107,14 +108,14 @@ export default async function Dashboard() {
 
   const weeklyAverage = totalHabits
     ? Math.round(
-        weeklyDates.reduce((total, date) => {
-          const completed = safeLogs.filter(
-            (log) => log.completed_on === date
-          ).length;
+      weeklyDates.reduce((total, date) => {
+        const completed = safeLogs.filter(
+          (log) => log.completed_on === date
+        ).length;
 
-          return total + Math.min(completed / totalHabits, 1);
-        }, 0) / 7 * 100
-      )
+        return total + Math.min(completed / totalHabits, 1);
+      }, 0) / 7 * 100
+    )
     : 0;
 
   // Current streak: consecutive days with at least one completed habit.
@@ -291,94 +292,14 @@ export default async function Dashboard() {
                   Make today a little more meaningful.
                 </p>
               </div>
-
-              <span className="rounded-full bg-[#F1E9DE] px-4 py-2 text-xs font-semibold text-[#92775B]">
-                {completedHabits}/{totalHabits} DONE
-              </span>
             </div>
 
-            {/* PROGRESS BAR */}
-            <div className="mb-7 h-2 overflow-hidden rounded-full bg-[#F0EBE4]">
-              <div
-                className="h-full rounded-full bg-gradient-to-r from-[#B69B7D] to-[#D2BDA2] transition-all duration-500"
-                style={{ width: `${progress}%` }}
-              />
-            </div>
-
-            {/* REAL HABITS FROM SUPABASE */}
-            <div className="space-y-3">
-              {safeHabits.length > 0 ? (
-                safeHabits.map((habit) => {
-                  const done = completedHabitIds.has(habit.id);
-
-                  return (
-                    <div
-                      key={habit.id}
-                      className={`group flex items-center gap-4 rounded-2xl border p-4 transition ${
-                        done
-                          ? "border-[#EDE5DA] bg-[#FAF7F2]"
-                          : "border-[#EFE8DF] bg-white hover:bg-[#FBF8F3]"
-                      }`}
-                    >
-                      <div
-                        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-2xl"
-                        style={{
-                          backgroundColor: habit.color || "#F1E9DE",
-                        }}
-                      >
-                        {habit.emoji || "✨"}
-                      </div>
-
-                      <div className="min-w-0 flex-1">
-                        <p
-                          className={`font-semibold ${
-                            done
-                              ? "text-[#A99D91] line-through"
-                              : "text-[#51463B]"
-                          }`}
-                        >
-                          {habit.name}
-                        </p>
-
-                        <p className="mt-1 flex items-center gap-1.5 text-xs text-[#A99D91]">
-                          <Clock3 size={12} />
-                          {habit.preferred_time || "Anytime"}
-                        </p>
-                      </div>
-
-                      {done ? (
-                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#E9E0D4]">
-                          <CheckCircle2
-                            size={19}
-                            className="text-[#987C5D]"
-                          />
-                        </div>
-                      ) : (
-                        <div className="h-7 w-7 rounded-full border-2 border-[#DED3C4]" />
-                      )}
-                    </div>
-                  );
-                })
-              ) : (
-                <div className="rounded-2xl border border-dashed border-[#D9CABB] bg-[#FBF8F3] px-5 py-10 text-center">
-                  <div className="text-4xl">🌷</div>
-                  <h3 className="mt-4 font-serif text-xl font-semibold text-[#514336]">
-                    Your journey starts here
-                  </h3>
-                  <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-[#A29588]">
-                    You haven't added any habits yet. Start with one small
-                    promise to yourself.
-                  </p>
-                  <a
-                    href="/user/habits"
-                    className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#806B55] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#6D5945]"
-                  >
-                    <Plus size={16} />
-                    Create your first habit
-                  </a>
-                </div>
-              )}
-            </div>
+            {/* INTERACTIVE HABITS */}
+            <TodayHabits
+              habits={safeHabits}
+              completedIds={Array.from(completedHabitIds)}
+              today={today}
+            />
 
             <a
               href="/user/habits"
